@@ -26,6 +26,4 @@ def numbering(file_path):
 
 
 if __name__ == "__main__":
-    print(numbering(Path("examples/state.json")))
-
-
+    print(numbering(Path("./state.json")))

@@ -1,9 +1,11 @@
 import json
 import sys
+from pathlib import Path
 
 from calculator import calculate_discount, calculate_subtotal, calculate_vat, total_amount
 from errors import QuoteError
 from loader import load_quote
+from numbering import numbering
 from validate import validate_quote
 
 
@@ -25,10 +27,16 @@ if __name__ == "__main__":
         vat = calculate_vat(new_quote, subtotal, discount)
         total = total_amount(subtotal, discount, vat)
 
+        # Number the quote only after validation and calculations succeed,
+        # so a failed run doesn't use up a number.
+        state_path = Path(__file__).parent / "state.json"
+        quote_number = numbering(state_path)
+
         print(f"Subtotal: {subtotal} {new_quote.currency}")
         print(f"Discount: {discount} {new_quote.currency}")
         print(f"VAT: {vat} {new_quote.currency}")
         print(f"Total: {total} {new_quote.currency}")
+        print(f"Quote number: {quote_number}")
     # Python runs the first matching except; each one prints a readable message
     # and exits with code 1 (0 = success, anything else = error).
     except QuoteError as e:
