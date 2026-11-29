@@ -1,3 +1,4 @@
+from calculator import calculate_subtotal
 from errors import QuoteError
 from loader import load_quote
 
@@ -20,6 +21,27 @@ def validate_quote(quote):
     # Chained comparison: raise when VAT is NOT between 0 and 100
     if not 0 <= quote.vat <= 100:
         raise QuoteError(f"VAT ({quote.vat}) must be between 0 and 100.")
+
+    # The discount is optional, but type and value only make sense together:
+    # the two checks give different results when exactly one of them is missing
+    if (quote.discount_type is None) != (quote.discount_value is None):
+        raise QuoteError("Discount type and discount value must be both present or both absent.")
+
+    # Here both are present or both are None, so checking one is enough
+    if quote.discount_type is not None:
+        # An unknown type would silently mean "no discount" in the calculator
+        if quote.discount_type not in ("percent", "fixed"):
+            raise QuoteError(f"Discount type ({quote.discount_type}) must be percent or fixed.")
+        # 0 is allowed; only negative values are rejected
+        if quote.discount_value < 0:
+            raise QuoteError(f"Discount value ({quote.discount_value}) must not be negative.")
+        # The upper limit applies to percentages only, not to fixed amounts
+        if quote.discount_type == "percent" and quote.discount_value > 100:
+            raise QuoteError(f"Discount percentage ({quote.discount_value}) must not exceed 100.")
+        # A fixed discount above the subtotal would give a negative total
+        subtotal = calculate_subtotal(quote)
+        if quote.discount_type == "fixed" and subtotal < quote.discount_value:
+            raise QuoteError(f"Discount value ({quote.discount_value}) must not exceed the subtotal ({subtotal}).")
 
 
 if __name__ == "__main__":
