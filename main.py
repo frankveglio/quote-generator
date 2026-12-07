@@ -2,7 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-from calculator import calculate_discount, calculate_subtotal, calculate_vat, total_amount
+from calculator import calculate_discount, calculate_subtotal, calculate_vat, total_amount, round_decimal
+from currency import get_exchange_rate
 from errors import QuoteError
 from loader import load_quote
 from numbering import numbering
@@ -27,8 +28,13 @@ if __name__ == "__main__":
         vat = calculate_vat(new_quote, subtotal, discount)
         total = total_amount(subtotal, discount, vat)
 
-        # Number the quote only after validation and calculations succeed,
-        # so a failed run doesn't use up a number.
+        # The conversion is optional: only call the API if the quote asks for it
+        if new_quote.convert_currency is not None:
+            exchange_rate = get_exchange_rate(new_quote.currency, new_quote.convert_currency)
+            total_converted = round_decimal(total * exchange_rate)
+
+        # Number the quote only after validation, calculations and conversion
+        # succeed, so a failed run doesn't use up a number.
         state_path = Path(__file__).parent / "state.json"
         quote_number = numbering(state_path)
 
@@ -36,7 +42,11 @@ if __name__ == "__main__":
         print(f"Discount: {discount} {new_quote.currency}")
         print(f"VAT: {vat} {new_quote.currency}")
         print(f"Total: {total} {new_quote.currency}")
+        # Same condition as above, so total_converted exists here
+        if new_quote.convert_currency is not None:
+            print(f"Total converted: {total_converted} {new_quote.convert_currency}")
         print(f"Quote number: {quote_number}")
+
     # Python runs the first matching except; each one prints a readable message
     # and exits with code 1 (0 = success, anything else = error).
     except QuoteError as e:
