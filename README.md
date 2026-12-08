@@ -14,7 +14,9 @@ It is a Python learning project, aimed at the needs of freelancers and small bus
 
 ## Installation
 
-The commands below are for Windows PowerShell.
+Follow the block for your system.
+
+### Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/frankveglio/quote-generator.git
@@ -30,7 +32,24 @@ If PowerShell refuses to run the activation script, allow scripts for the curren
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
 
-On macOS or Linux, activate with `source .venv/bin/activate` (not tested).
+### Linux
+
+On Ubuntu or Debian, first install Git and the `venv` module:
+
+```bash
+sudo apt update
+sudo apt install git python3-venv
+```
+
+Check your version with `python3 --version`, then:
+
+```bash
+git clone https://github.com/frankveglio/quote-generator.git
+cd quote-generator
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
 ### API key
 
@@ -40,11 +59,15 @@ Create a file named `.env` in the project folder, with this line:
 EXCHANGE_API_KEY=your_api_key_here
 ```
 
+On Linux you can create it with `nano .env` (save with Ctrl+O and Enter, exit with Ctrl+X).
+
 The `.env` file is ignored by Git. Never commit your key.
 
 ## Usage
 
-```powershell
+With the virtual environment active:
+
+```
 python main.py examples/quote.json
 ```
 
@@ -85,7 +108,7 @@ The discount is applied before VAT. Amounts are rounded to 2 decimals, with halv
 
 Invalid values and API problems (missing or wrong key, unknown currency, no connection) produce a readable message. To see an example:
 
-```powershell
+```
 python main.py examples/wrong_quote.json
 ```
 
