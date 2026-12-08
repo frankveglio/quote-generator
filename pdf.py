@@ -22,6 +22,7 @@ def create_pdf(quote, quote_number, totals, file_path):
         f"Date: {quote.issue_date.strftime('%d-%m-%Y')}",
         f"Client: {client.name} {client.surname}",
         f"Address: {client.address}",
+        f"Fiscal code: {client.fiscal_code}",
     ]
 
     for line in lines:
