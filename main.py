@@ -7,6 +7,7 @@ from currency import get_exchange_rate
 from errors import QuoteError
 from loader import load_quote
 from numbering import numbering
+from pdf import create_pdf
 from validate import validate_quote
 
 
@@ -38,6 +39,20 @@ if __name__ == "__main__":
         state_path = Path(__file__).parent / "state.json"
         quote_number = numbering(state_path)
 
+        totals = {
+            "subtotal": subtotal,
+            "discount": discount,
+            "vat": vat,
+            "total": total,
+        }
+        if new_quote.convert_currency is not None:
+            totals["total_converted"] = total_converted
+
+        # The number in the file name keeps one quote from overwriting another.
+        # The PDF is saved in the folder the command is launched from.
+        pdf_path = f"quote_{quote_number}.pdf"
+        create_pdf(new_quote, quote_number, totals, pdf_path)
+
         print(f"Subtotal: {subtotal} {new_quote.currency}")
         print(f"Discount: {discount} {new_quote.currency}")
         print(f"VAT: {vat} {new_quote.currency}")
@@ -46,6 +61,7 @@ if __name__ == "__main__":
         if new_quote.convert_currency is not None:
             print(f"Total converted: {total_converted} {new_quote.convert_currency}")
         print(f"Quote number: {quote_number}")
+        print(f"PDF saved to: {pdf_path}")
 
     # Python runs the first matching except; each one prints a readable message
     # and exits with code 1 (0 = success, anything else = error).
