@@ -12,7 +12,7 @@ Today they build each quote by hand in a word processor or spreadsheet: retype t
 
 A small command-line tool, written in Python, that turns a data file into a PDF.
 
-**Input:** a CSV or JSON file containing:
+**Input:** a JSON file containing:
 - client details
 - line items (description, quantity, unit price)
 - VAT rate
@@ -35,7 +35,7 @@ A small command-line tool, written in Python, that turns a data file into a PDF.
 
 ## Known limitations
 
-This project tries to remove some of the pain of writing quotes, but it is built for educational purposes: the user still has to type all the data by hand into a CSV or JSON file, so it is not yet a complete solution to the problem.
+This project tries to remove some of the pain of writing quotes, but it is built as a Python learning project: the user still has to type all the data by hand into a JSON file, so it is not yet a complete solution to the problem.
 
 ## Done when
 
